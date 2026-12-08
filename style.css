@@ -1,0 +1,106 @@
+/* ===== 1. Variables + reset ===== */
+:root{
+  --bg:#171f19; --ink:#eef2ea; --mute:#a3ae9f;
+  --line:rgba(255,255,255,.1); --glass:rgba(30,41,33,.6);
+  --ac:hsl(100,38%,78%);   /* tea green */
+  --p:0;                   /* bass level, JS set pannum */
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;display:grid;place-items:center}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+.st{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== 2. Dynamic background ===== */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.art{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(80px) saturate(1.05);opacity:0;transition:opacity 1.4s}
+.art.on{opacity:.16}
+.blob{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(100px);opacity:.32;transition:background 1.8s;transform:scale(calc(1 + var(--p)*.35))}
+.b1{left:-15vmax;top:-20vmax;animation:d1 30s ease-in-out infinite alternate}
+.b2{right:-20vmax;top:10vmax;animation:d2 36s ease-in-out infinite alternate}
+.b3{left:15vmax;bottom:-30vmax;animation:d3 42s ease-in-out infinite alternate}
+@keyframes d1{to{translate:18vmax 12vmax}}
+@keyframes d2{to{translate:-22vmax 16vmax}}
+@keyframes d3{to{translate:20vmax -14vmax}}
+.bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(11,18,12,.6))}
+
+/* ===== 3. Layout ===== */
+.app{display:grid;gap:20px;padding:20px;max-width:1180px;margin:0 auto;min-height:100dvh}
+@media(min-width:860px){.app{grid-template-columns:minmax(340px,430px) 1fr;height:100dvh;padding:32px;gap:32px}}
+.player{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-width:0}
+.brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--ac)}
+.brand svg{width:22px;height:22px}
+
+/* ===== 4. Square cover + visualizer ===== */
+.stage{position:relative;width:min(400px,86vw);aspect-ratio:1}
+.cover{position:absolute;inset:0;border-radius:26px;background:linear-gradient(145deg,var(--ac),#2f3f31) center/cover;box-shadow:0 24px 70px rgba(0,0,0,.45),0 0 calc(30px + var(--p)*60px) rgba(255,255,255,calc(.04 + var(--p)*.12));display:grid;place-items:center;overflow:hidden}
+.cover svg{width:26%;height:26%;opacity:.45;color:#1a1f2b}
+.stage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;border-radius:0 0 26px 26px;background:linear-gradient(transparent,rgba(12,15,24,.55));pointer-events:none;z-index:1}
+canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%;z-index:2;pointer-events:none}
+
+/* ===== 5. Song info, seek bar, controls ===== */
+.meta{text-align:center;width:100%;min-width:0}
+.meta h1{margin:0;font-size:clamp(21px,3.2vw,28px);font-weight:700;letter-spacing:-.015em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta p{margin:6px 0 0;color:var(--mute);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seek{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;width:100%;cursor:pointer;--pct:0%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ac) var(--pct),rgba(255,255,255,.16) var(--pct))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ac) var(--pct),rgba(255,255,255,.16) var(--pct))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:-5px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink)}
+.ctl{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,18px)}
+.ctl button{width:46px;height:46px;border-radius:50%;color:var(--mute);transition:color .2s,background .2s,transform .15s}
+.ctl button:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.ctl button:active{transform:scale(.92)}
+.ctl .on{color:var(--ac)}
+.ctl .big{width:68px;height:68px;background:var(--ac);color:#1a2230}
+.ctl .big:hover{background:var(--ac);filter:brightness(1.08);color:#1a2230}
+.big svg{width:30px;height:30px}
+#rep{position:relative}
+#rep[data-m='2']::after{content:'1';position:absolute;font-size:9px;font-weight:800;top:50%;left:50%;translate:-50% -50%}
+.vol{display:flex;align-items:center;gap:10px;width:min(190px,60%);color:var(--mute)}
+
+/* ===== 6. Library panel ===== */
+.list{display:flex;flex-direction:column;min-height:0;background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow:hidden;max-height:72dvh}
+@media(min-width:860px){.list{max-height:none}}
+.lh{display:flex;gap:8px;align-items:center;padding:14px 14px 10px;flex-wrap:wrap}
+.lh input[type=search]{flex:1;min-width:110px;background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:12px;padding:10px 14px;font-size:15px}
+.lh input[type=search]::placeholder{color:var(--mute)}
+.add{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--ac);color:#1a2230;font-weight:600;font-size:14px;cursor:pointer;border:0;transition:filter .2s}
+.add:hover{filter:brightness(1.08)}
+.add.alt{background:rgba(255,255,255,.08);color:var(--ink)}
+.add.sq{padding:10px}
+.add svg{width:18px;height:18px}
+.add input{display:none}
+.tabs{display:flex;gap:6px;padding:0 14px 10px;align-items:center}
+.tabs button{padding:7px 14px;border-radius:99px;color:var(--mute);font-size:14px;font-weight:600;display:block}
+.tabs button.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.chip{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px;background:rgba(255,255,255,.08);padding:5px 6px 5px 12px;border-radius:99px;max-width:50%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1)}
+.chip svg{width:12px;height:12px}
+#st{margin:0 14px 8px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.07);font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#st[hidden]{display:none}
+#st button{display:block;padding:6px 12px;border-radius:10px;background:var(--ac);color:#1a2230;font-weight:600;font-size:13px;white-space:nowrap}
+ol{list-style:none;margin:0;padding:4px 6px 8px;overflow:auto;flex:1;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;cursor:pointer;min-width:0}
+li:hover{background:rgba(255,255,255,.06)}
+li.cur{background:rgba(255,255,255,.1)}
+li .n{color:var(--mute);font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+li.cur .n{color:var(--ac)}
+li b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li small{color:var(--mute);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .d{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+li .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.empty{margin:auto;text-align:center;padding:36px 24px;color:var(--mute);line-height:1.55;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty h2{color:var(--ink);margin:0;font-size:22px}
+.empty p{margin:0;max-width:340px}
+
+/* ===== 7. Drag and drop overlay + reduced motion ===== */
+.drop::after{content:'Drop songs to add them';position:fixed;inset:12px;border:2px dashed var(--ac);border-radius:24px;display:grid;place-items:center;font-size:24px;font-weight:600;background:rgba(14,20,15,.75);z-index:9}
+@media(prefers-reduced-motion:reduce){.blob{animation:none;transform:none}}
